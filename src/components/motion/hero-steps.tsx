@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { company, consultationCta, services } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { getSiteSettings } from "@/lib/site-settings";
+import { markerTrack, stepSnapPoints, stepTrack } from "./scene-tracks";
 import type { SceneTrack } from "./scroll-scene";
 
 /*
@@ -23,62 +24,16 @@ import type { SceneTrack } from "./scroll-scene";
  */
 export const HERO_STEPS = 7;
 
-const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
-const FADE = 0.035; // crossfade width around each step boundary (fraction of the whole scene)
-
-/** Text for step k is fully visible across its part of the scroll and crossfades at the edges. */
-function stepTrack(prefix: string, k: number): SceneTrack {
-  const start = k / HERO_STEPS;
-  const end = (k + 1) / HERO_STEPS;
-  // visibility keeps hidden steps out of keyboard and screen-reader navigation.
-  const hidden = { opacity: 0, transform: "translateY(24px)", visibility: "hidden" };
-  const shown = { opacity: 1, transform: "translateY(0)", visibility: "visible" };
-  const out = { opacity: 0, transform: "translateY(-24px)", visibility: "hidden" };
-  const keyframes: Keyframe[] =
-    k === 0
-      ? [{ offset: 0, ...shown }, { offset: end - FADE, ...shown, easing: "ease-in" }, { offset: end + 0.005, ...out }]
-      : [
-          { offset: 0, ...hidden },
-          { offset: start - 0.005, ...hidden, easing: EASE },
-          { offset: start + FADE, ...shown },
-          ...(k === HERO_STEPS - 1
-            ? []
-            : [{ offset: end - FADE, ...shown, easing: "ease-in" }, { offset: end + 0.005, ...out }]),
-        ];
-  return { selector: `.${prefix}-step-${k}`, keyframes };
-}
-
-/** Progress dot k lights up for its step. */
-function dotTrack(prefix: string, k: number): SceneTrack {
-  const start = k / HERO_STEPS;
-  const end = (k + 1) / HERO_STEPS;
-  return {
-    selector: `.${prefix}-dot-${k}`,
-    keyframes:
-      k === HERO_STEPS - 1
-        ? [{ offset: 0, opacity: 0 }, { offset: start, opacity: 0 }, { offset: start + 0.01, opacity: 1 }]
-        : k === 0
-          ? [{ offset: 0, opacity: 1 }, { offset: end, opacity: 1 }, { offset: end + 0.01, opacity: 0 }]
-          : [
-              { offset: 0, opacity: 0 },
-              { offset: start, opacity: 0 },
-              { offset: start + 0.01, opacity: 1 },
-              { offset: end, opacity: 1 },
-              { offset: end + 0.01, opacity: 0 },
-            ],
-  };
-}
-
 /** Tracks for the step text and the progress dots. */
 export function heroStepTracks(prefix: string): SceneTrack[] {
   return [
-    ...Array.from({ length: HERO_STEPS }, (_, k) => stepTrack(prefix, k)),
-    ...Array.from({ length: HERO_STEPS }, (_, k) => dotTrack(prefix, k)),
+    ...Array.from({ length: HERO_STEPS }, (_, k) => stepTrack(`.${prefix}-step-${k}`, k, HERO_STEPS)),
+    ...Array.from({ length: HERO_STEPS }, (_, k) => markerTrack(`.${prefix}-dot-${k}`, k, HERO_STEPS)),
   ];
 }
 
 /** Steps settle at the start, then the middle of every later step. */
-export const heroSnapPoints = [0, ...Array.from({ length: HERO_STEPS - 1 }, (_, i) => (i + 1.5) / HERO_STEPS)];
+export const heroSnapPoints = stepSnapPoints(HERO_STEPS, true);
 
 const h2 = "text-2xl font-semibold leading-tight text-white sm:text-3xl lg:text-4xl short:text-xl";
 const lead = "mt-4 text-base text-white/80 sm:text-lg short:mt-2 short:text-sm";

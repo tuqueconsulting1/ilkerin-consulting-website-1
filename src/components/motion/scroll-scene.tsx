@@ -22,6 +22,13 @@ type ScrollSceneProps = {
    * one step. Past the last step (or above the first) scrolling is left alone.
    */
   snapPoints?: number[];
+  /**
+   * In-page anchors that live in the scene: links to "#id" (and opening the page with that hash)
+   * scroll to position `at` (0–1 of the pinned distance) instead of to the element itself.
+   */
+  anchors?: { id: string; at: number }[];
+  /** Lay the scene out as a normal static section, as with reduced motion (e.g. when it can't fit). */
+  staticMode?: boolean;
 };
 
 /**
@@ -41,12 +48,14 @@ export function ScrollScene({
   children,
   headerOverlay,
   snapPoints = [],
+  anchors = [],
+  staticMode = false,
 }: ScrollSceneProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || staticMode || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const DURATION = 1000;
     const animations = tracks.flatMap(({ selector, keyframes }) =>
@@ -82,7 +91,9 @@ export function ScrollScene({
     // Step settling. Runs when scrolling stops ("scrollend", or a short pause where unsupported).
     let settledAt = window.scrollY;
     let idle = 0;
+    let jumping = false; // an anchor jump is in progress: don't settle
     const settle = () => {
+      if (jumping) return;
       const y = window.scrollY;
       const top = root.getBoundingClientRect().top + y;
       const distance = root.offsetHeight - window.innerHeight;
@@ -101,35 +112,104 @@ export function ScrollScene({
         settledAt = y;
       }
     };
-    const onScrollEnd = () => settle();
+    // Settle when scrolling stops: on "scrollend", and also after a short still moment, because some
+    // browsers (Safari, and some wheel and keyboard scrolls elsewhere) don't always fire scrollend.
+    // Never while a finger is still on the screen.
+    let touching = false;
+    const onTouchStart = () => (touching = true);
+    const onTouchEnd = () => {
+      touching = false;
+      onScrollIdle();
+    };
+    const onScrollEnd = () => {
+      if (!touching) settle();
+    };
     const onScrollIdle = () => {
       clearTimeout(idle);
-      idle = window.setTimeout(settle, 140);
+      idle = window.setTimeout(() => !touching && settle(), 180);
     };
-    const hasScrollEnd = "onscrollend" in window;
     if (snapPoints.length) {
-      if (hasScrollEnd) window.addEventListener("scrollend", onScrollEnd);
-      else window.addEventListener("scroll", onScrollIdle, { passive: true });
+      window.addEventListener("scrollend", onScrollEnd);
+      window.addEventListener("scroll", onScrollIdle, { passive: true });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    }
+
+    // Anchors: scroll to the anchor's step rather than to the (pinned) element.
+    const anchorY = (id: string) => {
+      const a = anchors.find((x) => x.id === id);
+      if (!a) return undefined;
+      const top = root.getBoundingClientRect().top + window.scrollY;
+      return Math.round(top + a.at * (root.offsetHeight - window.innerHeight));
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element).closest?.("a[href*='#']") as HTMLAnchorElement | null;
+      if (!link || link.pathname !== window.location.pathname || link.origin !== window.location.origin) return;
+      const y = anchorY(decodeURIComponent(link.hash.slice(1)));
+      if (y === undefined) return;
+      e.preventDefault();
+      history.replaceState(history.state, "", link.hash);
+      window.scrollTo({ top: y, behavior: "smooth" });
+      settledAt = y;
+    };
+    // Opened with a hash (or the hash changes): the browser first scrolls, often smoothly, to the
+    // element itself. Wait until that scroll has stopped, then jump to the anchor's step.
+    let hashTimer = 0;
+    let waitForStop: (() => void) | null = null;
+    const jumpToHash = () => {
+      const y = anchorY(decodeURIComponent(window.location.hash.slice(1)));
+      if (y === undefined) return;
+      jumping = true;
+      const finish = () => {
+        window.removeEventListener("scroll", wait);
+        waitForStop = null;
+        window.scrollTo({ top: y, behavior: "instant" });
+        settledAt = y;
+        hashTimer = window.setTimeout(() => (jumping = false), 150);
+      };
+      const wait = () => {
+        clearTimeout(hashTimer);
+        hashTimer = window.setTimeout(finish, 150);
+      };
+      if (waitForStop) window.removeEventListener("scroll", waitForStop);
+      waitForStop = wait;
+      window.addEventListener("scroll", wait, { passive: true });
+      wait();
+    };
+    if (anchors.length) {
+      if (window.location.hash) jumpToHash();
+      document.addEventListener("click", onClick);
+      window.addEventListener("hashchange", jumpToHash);
     }
 
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      clearTimeout(hashTimer);
+      if (waitForStop) window.removeEventListener("scroll", waitForStop);
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", jumpToHash);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("scrollend", onScrollEnd);
       window.removeEventListener("scroll", onScrollIdle);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       clearTimeout(idle);
       cancelAnimationFrame(frame);
       for (const a of animations) a.cancel();
     };
-  }, [tracks, snapPoints]);
+  }, [tracks, snapPoints, anchors, staticMode]);
 
   return (
     <section
       ref={ref}
       data-header-overlay={headerOverlay ? "" : undefined}
+      data-static={staticMode ? "" : undefined}
       className={cn("scroll-scene relative", className)}
       style={{ height }}
     >

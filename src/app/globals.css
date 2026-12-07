@@ -308,6 +308,31 @@
   .sc-hide-start {
     opacity: 0;
   }
+  .sc-pop {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+/* A scene switched to static by script (its content can't fit the screen): same as below. */
+.scroll-scene[data-static] {
+  height: auto !important;
+  & .scroll-scene-sticky {
+    position: relative;
+    height: auto;
+  }
+  & .scene-stack {
+    gap: 3rem;
+  }
+  & .scene-stack > * {
+    grid-area: auto;
+  }
+  & .scene-motion-only {
+    display: none;
+  }
+  & :is(.sc-in, .sc-hide-start, .sc-pop) {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .scroll-scene {
