@@ -117,7 +117,7 @@ export function PostForm({
         />
         <Field id="slug" label="Web address" required hint={slugHint} error={slugError}>
           <div className="flex items-stretch overflow-hidden rounded-md border border-line focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25">
-            <span className="hidden items-center bg-surface-alt px-3 text-sm text-muted sm:flex">/insights/</span>
+            <span className="hidden items-center bg-surface-alt px-3 text-sm text-muted sm:flex">/blog/</span>
             <input
               id="slug"
               name="slug"

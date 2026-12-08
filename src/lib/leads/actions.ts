@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getSiteSettings } from "@/lib/site-settings";
 import { sendTeamNotification, sendVisitorConfirmation, type LeadForEmail } from "./emails";
 import { consultationSchema, contactSchema, type FieldErrors, type FormState } from "./schema";
 
@@ -72,8 +73,9 @@ function fieldErrorsFrom(error: z.ZodError): FieldErrors {
   return Object.fromEntries(Object.entries(flat).map(([k, v]) => [k, v?.[0]]));
 }
 
-const GENERIC_ERROR =
-  "Sorry, we couldn't send your message. Please try again, or call us on +254 722 311 578.";
+/** Error messages end with the main phone number from the site settings. */
+const genericError = (phone: string) =>
+  `Sorry, we couldn't send your message. Please try again, or call us on ${phone}.`;
 
 async function submit(
   type: "contact" | "consultation",
@@ -92,6 +94,7 @@ async function submit(
 
   const h = await headers();
   const ip = clientIp(h);
+  const phone = (await getSiteSettings()).settings.primaryPhone;
 
   if (!(await verifyTurnstile(formData, ip))) {
     return { status: "error", message: "Please complete the security check and try again.", values };
@@ -109,7 +112,7 @@ async function submit(
 
   if (!isSupabaseConfigured) {
     console.error("[leads] Supabase not configured; lead not saved");
-    return { status: "error", message: GENERIC_ERROR, values };
+    return { status: "error", message: genericError(phone), values };
   }
 
   const tracking = nonEmptyValues(formData, TRACKING_FIELDS);
@@ -128,7 +131,7 @@ async function submit(
     if (error.message.includes("rate_limited")) {
       return {
         status: "error",
-        message: "You've sent several messages in a short time. Please wait a few minutes, or call us on +254 722 311 578.",
+        message: `You've sent several messages in a short time. Please wait a few minutes, or call us on ${phone}.`,
         values,
       };
     }
@@ -141,7 +144,7 @@ async function submit(
       };
     }
     console.error("[leads] submit_lead failed:", error.code, error.message);
-    return { status: "error", message: GENERIC_ERROR, values };
+    return { status: "error", message: genericError(phone), values };
   }
 
   const lead: LeadForEmail = { id: String(id), type, ...parsed.data, source_page: tracking.source_page };

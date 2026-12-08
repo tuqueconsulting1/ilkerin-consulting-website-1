@@ -21,8 +21,8 @@ export function FormSuccess({ message }: { message: string }) {
       <p className="mt-2 text-text">{message}</p>
       <p className="mt-4 text-sm text-muted">
         A confirmation email is on its way. Meanwhile, you can{" "}
-        <Link href="/services" className="font-semibold text-brand-dark underline">
-          explore our services
+        <Link href="/our-capabilities" className="font-semibold text-brand-dark underline">
+          explore our capabilities
         </Link>
         .
       </p>

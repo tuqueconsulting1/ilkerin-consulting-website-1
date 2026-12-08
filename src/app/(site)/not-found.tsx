@@ -18,15 +18,15 @@ export default function NotFound() {
       </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <ButtonLink href="/">Go to the homepage</ButtonLink>
-        <ButtonLink href="/contact" variant="outline">
+        <ButtonLink href="/contacts" variant="outline">
           Contact us
         </ButtonLink>
       </div>
-      <h2 className="mt-14 text-lg font-semibold">Our services</h2>
+      <h2 className="mt-14 text-lg font-semibold">Our Capabilities</h2>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {services.map((s) => (
           <li key={s.slug}>
-            <Link href={`/services/${s.slug}`} className="font-medium text-brand-dark hover:underline">
+            <Link href={`/our-capabilities#${s.slug}`} className="font-medium text-brand-dark hover:underline">
               {s.title}
             </Link>
           </li>

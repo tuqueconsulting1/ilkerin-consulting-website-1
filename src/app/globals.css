@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Short screens (landscape phones): hero scenes shrink their type so every step still fits. */
+@custom-variant short (@media (max-height: 32rem));
+/* Short and narrower than a laptop: the morph hero drops its video and keeps the screen for text. */
+@custom-variant cramped (@media (max-height: 32rem) and (max-width: 63.99rem));
+/* Laptop-size and landscape: the morph hero puts text and video side by side. */
+@custom-variant wide (@media (min-width: 64rem) and (orientation: landscape));
+
 /* Ilkerin Consulting brand tokens — see milestone.md "Brand guide". */
 @theme {
   /* Contrast checked: brand-dark on white 4.88:1, brand-light on ink 5.11:1. */
@@ -136,5 +143,219 @@
   }
   .article-body > :first-child {
     margin-top: 0;
+  }
+}
+
+/*
+ * Transparent header (see components/site/header.tsx).
+ * A page opts in by marking its hero with `data-header-overlay`: the header then overlaps the hero
+ * (negative margin) and is transparent with white text until the page scrolls (`data-scrolled` on
+ * <html>, set by ScrollState) or the phone menu opens. Unlayered so it overrides the utilities.
+ */
+:root:has(main [data-header-overlay]) .site-header {
+  margin-bottom: calc(-4.5rem - 1px); /* bar height + its 1px border */
+}
+
+.site-header-bar {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+:root:not([data-scrolled]):has(main [data-header-overlay]) .site-header:not(:has(.menu-toggle[aria-expanded="true"])) {
+  .site-header-bar {
+    background-color: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+  }
+  .logo-on-light {
+    display: none;
+  }
+  .logo-on-dark {
+    display: block;
+  }
+  .nav-link {
+    color: #fff;
+  }
+  .nav-link[data-active],
+  .nav-link:hover {
+    color: var(--color-brand-light);
+  }
+  .menu-toggle {
+    color: #fff;
+  }
+  .menu-toggle:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}
+
+/*
+ * Motion (used by the animated home-page mock at /preview/animated-home).
+ * Only transform and opacity animate. Everything has a reduced-motion version.
+ */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Scroll reveal: content fades up as it enters the viewport (components/motion/reveal.tsx).
+   Hidden only when scripts run, so the page still reads without JavaScript. */
+@media (scripting: enabled) {
+  .reveal:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.reveal {
+  transition:
+    opacity 600ms var(--ease-out-strong),
+    transform 600ms var(--ease-out-strong);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Zoom in on scroll: every content block below the fold grows in from 92% as it enters the
+   viewport (components/motion/scroll-zoom.tsx). Uses the separate `scale` property so it never
+   fights an element's own transform. The attribute is removed once the zoom ends, which hands the
+   element's own transitions (hover effects) back to it. */
+[data-zoom] {
+  transition:
+    opacity 700ms var(--ease-out-strong),
+    scale 700ms var(--ease-out-strong);
+  transition-delay: var(--zoom-delay, 0ms);
+}
+[data-zoom="out"] {
+  opacity: 0;
+  scale: 0.92;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Fade only, no growth. */
+  [data-zoom] {
+    transition: opacity 300ms ease;
+  }
+  [data-zoom="out"] {
+    scale: none;
+  }
+}
+@media print {
+  [data-zoom="out"] {
+    opacity: 1;
+    scale: none;
+  }
+}
+
+/* Client logo strip: constant scroll, pauses on hover/focus. The list is rendered twice. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 50s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Photo cards: gentle zoom on hover (pointer devices only). */
+.photo-zoom {
+  transition: transform 500ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .photo-zoom {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep fades, drop movement. */
+  .reveal:not([data-revealed]) {
+    transform: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-track {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .marquee-track > [aria-hidden="true"] {
+    display: none;
+  }
+  .photo-zoom {
+    transition: none;
+  }
+}
+
+/*
+ * Scroll scenes (components/motion/scroll-scene.tsx).
+ * Animated mode: layers of a .scene-stack share one grid cell, and .sc-in elements start hidden
+ * (matching their first keyframe, so nothing jumps when the script takes over).
+ * Static mode (reduced motion, or no JavaScript): normal section height, layers stacked in flow,
+ * everything visible.
+ */
+.scene-stack {
+  display: grid;
+}
+.scene-stack > * {
+  grid-area: 1 / 1;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .sc-in {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  .sc-hide-start {
+    opacity: 0;
+  }
+  .sc-pop {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+/* A scene switched to static by script (its content can't fit the screen): same as below. */
+.scroll-scene[data-static] {
+  height: auto !important;
+  & .scroll-scene-sticky {
+    position: relative;
+    height: auto;
+  }
+  & .scene-stack {
+    gap: 3rem;
+  }
+  & .scene-stack > * {
+    grid-area: auto;
+  }
+  & .scene-motion-only {
+    display: none;
+  }
+  & :is(.sc-in, .sc-hide-start, .sc-pop) {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .scroll-scene {
+    height: auto !important;
+  }
+  .scroll-scene-sticky {
+    position: relative;
+    height: auto;
+  }
+  .scene-stack {
+    gap: 3rem;
+  }
+  .scene-stack > * {
+    grid-area: auto;
+  }
+  .scene-motion-only {
+    display: none;
+  }
+}
+
+/* Hide the static fallback image while the scene animates. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .scene-static-only {
+    display: none;
   }
 }

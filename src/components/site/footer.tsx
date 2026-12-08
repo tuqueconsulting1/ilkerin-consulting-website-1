@@ -4,15 +4,14 @@ import { cacheLife } from "next/cache";
 import type { ReactNode } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { services } from "@/content/site";
+import { company, mainNav } from "@/content/site";
+import { getPublishedPosts } from "@/lib/insights";
 import { getSiteSettings, telHref } from "@/lib/site-settings";
 
-const companyLinks = [
-  { href: "/about", label: "About us" },
-  { href: "/team", label: "Our team" },
-  { href: "/industries", label: "Industries" },
-  { href: "/insights", label: "Insights" },
-  { href: "/contact", label: "Contact" },
+// Quick Links in the same order as the original footer, plus the team page and booking form.
+const quickLinks = [
+  ...["/", "/about-us", "/our-capabilities", "/blog", "/contacts"].map((href) => mainNav.find((n) => n.href === href)!),
+  { href: "/about-us/our-team", label: "Our Team" },
   { href: "/book-consultation", label: "Book a free consultation" },
 ];
 
@@ -23,7 +22,7 @@ async function CopyrightYear() {
 }
 
 export async function Footer() {
-  const { settings } = await getSiteSettings();
+  const [{ settings }, posts] = await Promise.all([getSiteSettings(), getPublishedPosts()]);
 
   return (
     <footer className="bg-ink text-white/75">
@@ -36,21 +35,21 @@ export async function Footer() {
             height={56}
             className="h-14 w-auto"
           />
-          <p className="mt-5 max-w-xs text-sm leading-relaxed">{settings.tagline}.</p>
+          <p className="mt-5 max-w-xs text-sm leading-relaxed">{company.about}</p>
         </div>
 
-        <FooterColumn title="Services">
-          {services.map((s) => (
-            <FooterLink key={s.slug} href={`/services/${s.slug}`}>
-              {s.title}
+        <FooterColumn title="Quick Links">
+          {quickLinks.map((l) => (
+            <FooterLink key={l.href} href={l.href}>
+              {l.label}
             </FooterLink>
           ))}
         </FooterColumn>
 
-        <FooterColumn title="Company">
-          {companyLinks.map((l) => (
-            <FooterLink key={l.href} href={l.href}>
-              {l.label}
+        <FooterColumn title="Recent Posts">
+          {posts.slice(0, 3).map((p) => (
+            <FooterLink key={p.id} href={`/blog/${p.slug}`}>
+              {p.title}
             </FooterLink>
           ))}
         </FooterColumn>

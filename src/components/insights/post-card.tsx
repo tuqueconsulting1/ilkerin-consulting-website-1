@@ -32,7 +32,7 @@ export function PostCard({ post, featured = false }: { post: PostSummary; featur
         )}
         <h2 className={cn("mt-3 font-semibold leading-snug group-hover:text-brand-dark", featured ? "text-2xl sm:text-3xl" : "text-lg")}>
           {/* Stretched link: the whole card is clickable, one link in the a11y tree. */}
-          <Link href={`/insights/${post.slug}`} className="after:absolute after:inset-0">
+          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h2>

@@ -20,9 +20,9 @@ const https = z.union([z.literal(""), z.url({ protocol: /^https$/, error: "Use a
 const settingsSchema = z.object({
   company_name: z.string().min(2, { error: "Company name is required." }).max(120),
   tagline: optionalText(200, "The tagline"),
-  primary_phone: z.string().regex(phone, { error: "Enter a phone number like +254 722 311 578." }),
+  primary_phone: z.string().regex(phone, { error: "Enter a phone number like +254 712 345 678." }),
   phones: z.string().max(1000).refine((v) => lines(v).every((l) => phone.test(l)), {
-    error: "Each line must be one phone number, like +254 722 311 578.",
+    error: "Each line must be one phone number, like +254 712 345 678.",
   }),
   primary_email: z.email({ error: "Enter a valid email address." }),
   emails: z.string().max(2000).refine((v) => lines(v).every((l) => z.email().safeParse(l).success), {

@@ -12,13 +12,13 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
 type ServiceCardProps = {
   href: string;
   title: string;
-  summary: string;
+  description: string;
   items?: string[];
   icon?: ReactNode;
 };
 
 /** Whole card is one link; shows up to 4 sub-services. */
-export function ServiceCard({ href, title, summary, items = [], icon }: ServiceCardProps) {
+export function ServiceCard({ href, title, description, items = [], icon }: ServiceCardProps) {
   return (
     <Link
       href={href}
@@ -26,7 +26,7 @@ export function ServiceCard({ href, title, summary, items = [], icon }: ServiceC
     >
       {icon && <div className="mb-5 text-brand [&_svg]:size-7">{icon}</div>}
       <h3 className="text-xl font-semibold">{title}</h3>
-      <p className="mt-3 text-muted">{summary}</p>
+      <p className="mt-3 text-muted">{description}</p>
       {items.length > 0 && (
         <ul className="mt-5 space-y-2 text-sm">
           {items.slice(0, 4).map((item) => (

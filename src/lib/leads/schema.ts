@@ -41,7 +41,7 @@ const base = {
     .max(40)
     .optional()
     .refine((v) => !v || /^\+?[\d\s()-]{7,20}$/.test(v), {
-      error: "Enter a valid phone number, like +254 722 311 578.",
+      error: "Enter a valid phone number, like +254 712 345 678.",
     })
     .transform((v) => (v ? v : undefined)),
   company: optionalText(160),

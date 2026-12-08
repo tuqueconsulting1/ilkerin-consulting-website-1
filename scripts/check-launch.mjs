@@ -89,15 +89,15 @@ check((await get(target + "/feed.xml")).status === 200, "RSS feed 200");
 const admin = await get(target + "/admin/login");
 check(admin.status === 200 && (admin.headers.get("x-robots-tag") ?? "").includes("noindex"), "admin login reachable and noindex", `admin login ${admin.status}`);
 
-// A sample of old WordPress URLs (full list is in milestone.md, M8).
+// A sample of old WordPress URLs (full list is in milestone.md, M8). The main pages keep their addresses.
 const old = {
-  "/about-us/": "/about",
-  "/our-capabilities/": "/services",
-  "/contacts/": "/contact",
-  "/blog/": "/insights",
-  "/2024/06/23/pricing-for-digital-financila-products/": "/insights/pricing-for-digital-financial-products",
-  "/2024/08/02/navigating-taxes-for-digital-credit-providers/": "/insights/navigating-taxes-for-digital-credit-providers",
-  "/category/tax-and-compliance/": "/insights/category/tax-and-compliance",
+  "/about-us/": "/about-us",
+  "/our-capabilities/": "/our-capabilities",
+  "/contacts/": "/contacts",
+  "/blog/": "/blog",
+  "/2024/06/23/pricing-for-digital-financila-products/": "/blog/pricing-for-digital-financial-products",
+  "/2024/08/02/navigating-taxes-for-digital-credit-providers/": "/blog/navigating-taxes-for-digital-credit-providers",
+  "/category/tax-and-compliance/": "/blog/category/tax-and-compliance",
   "/feed/": "/feed.xml",
 };
 for (const [from, to] of Object.entries(old)) {

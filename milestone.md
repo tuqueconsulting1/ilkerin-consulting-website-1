@@ -20,6 +20,7 @@ Rebuilding **ilkerinconsulting.com** from WordPress to a Node.js (Next.js) site 
 | M7 | SEO, performance and accessibility          | 🟡 Merged; Lighthouse re-check after deploy | –         |
 | M8 | Content migration, redirects and QA         | 🟡 Merged; owner sign-off of copy pending | –         |
 | M9 | Launch (DNS cutover) and decommission WP    | 🟡 Runbook ready (PR #8); owner to do the DNS steps | –         |
+| M9b | Match the original site structure           | 🟡 In review (PR #9) | –         |
 | M10 | Post-launch improvements                   | ⬜ Not started | –         |
 
 Legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
@@ -39,8 +40,8 @@ Legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
 | Admin | **Admin dashboard with email and password login** (Supabase Auth) |
 
 **Contact details (from the current site):**
-- Phones: +254 722 311 578 (main, used in header and footer), +254 181 625 428, +254 714 172 460, +254 752 588 674. All `tel:` links in `+254…` format.
-- Emails: info@ilkerinconsulting.com (main), info@iacentre.co.ke, labanmolonko@iacentre.co.ke, kamathilimukii@iacentre.co.ke
+- Phones: +254 181 625 428 (main, used in the footer, call band and booking page), +254 714 172 460, +254 752 588 674. (+254 722 311 578 removed at the owner's request, 2 Dec 2026.) All `tel:` links in `+254…` format.
+- Emails: info@ilkerinconsulting.com (main), info@iacentre.co.ke, kamathilimukii@iacentre.co.ke. (Laban Molonko's address removed at the owner's request, 2 Dec 2026.)
 - Address: I&A Centre, Regent Court, Block B, Argwings Kodhek Road, P.O Box 13542-00100, Nairobi, Kenya
 - The main phone and email go in the header, footer and structured data. The full list goes on `/contact`. All contact details are editable from the admin dashboard (site settings).
 
@@ -378,6 +379,64 @@ Step-by-step guide: [docs/launch.md](docs/launch.md). Checks: `npm run check:lau
 
 **Done when:** the production domain serves the Next.js site, email still works and nothing regresses for 14 days.
 
+## M9b: Match the original site structure 🟡
+Requested by the owner on 2 December 2026: the menu and pages should be the original site's, with all the original content and photos.
+
+- [x] Menu: **Home, Our Capabilities, About Us (→ Our Team), Blog, Contact Us**, the same as the WordPress site plus Our Team. The "Book a free consultation" button stays in the header.
+- [x] Pages are back at their **original addresses**: `/our-capabilities`, `/about-us`, `/blog` (articles at `/blog/<slug>`, categories at `/blog/category/<slug>`) and `/contacts`. Our Team is `/about-us/our-team`. Old WordPress links to these pages now load directly, with no redirect.
+- [x] Copy taken word for word from the original pages (only the brand name is normalised to "Ilkerin Consulting"):
+  - **Home:** hero with "Explore our Solutions"; "Ilkerin Consulting, Your trusted navigator in the ever-changing financial landscape" with "View Services"; "Driving Excellence in the Digital Financial Services sector." with the four capabilities; "Industries We Serve"; "Get Started with a Free Consultation Today"; the clients; "What our clients say".
+  - **Our Capabilities:** the four capabilities, each with its original description and list.
+  - **About Us:** "Our mission is clear", the mission and "Our Values".
+  - **Contact Us:** the original form heading, Call Us, Email Us, Visit Us and Get Directions.
+  - **Footer:** the original about text, Quick Links and Recent Posts.
+- [x] Original photos restored, converted to WebP (11 images, 11–157 KB each): the home hero, the calculator photo, the four industry photos, and the page-header photos for Our Capabilities, About Us (also used on Our Team), Blog and Contact Us, plus the About Us mission image.
+- [x] Copy that had been drafted for the new site, not taken from the original, is removed:
+  - service summaries;
+  - one-line value descriptions and industry taglines;
+  - the "Our approach" section;
+  - the extra "Conflict Resolution and Mediation" list item;
+  - the Industries page and the four separate service pages;
+  - page introductions;
+  - the "Free consultation" box on Contact Us.
+- [x] Kept, because the site needs them: `/book-consultation` (the booking form), `/privacy` (the forms link to it), the map on Contact Us, and the clients and testimonials managed from the dashboard.
+- [x] Addresses used by earlier previews redirect permanently: `/about`, `/team`, `/services` and `/services/<slug>` (to the matching section of Our Capabilities), `/industries`, `/insights/*` and `/contact`. Sitemap, RSS feed, dashboard "View on site" links and the launch check script updated.
+- [x] Checked on a production build:
+  - **Links:** 0 broken.
+  - **Old WordPress addresses:** all 28 land on the right page.
+  - **SEO and accessibility audit:** 0 issues on all 13 pages at 1366px and 390px.
+- [ ] **Owner:** review the pages on the preview.
+- [x] Header (owner request): dark contact bar removed. The header sits transparently over each page's hero photo (white logo and links) and turns solid white once you scroll or open the phone menu. Pages without a hero photo (articles, booking, privacy) keep the solid header. Done in CSS (`:has()`), so there is no flash on load. Phone and email remain in the footer, on Contact Us and in the phone menu.
+- [x] Animation mock at `/preview/animated-home` (not linked, not indexed). **The hero is the owner's coin video, played by scroll.**
+  - The 10-second clip (`coin-plain-gold-orange-bars.mp4`) is turned into 154 WebP frames: 2.0 MB at 1200×900 for large screens, 1.4 MB at 800×600 for phones (`public/video/coin`). A canvas draws the frame that matches the scroll position, which stays smooth on phones, where seeking inside a video file stutters. The audio is dropped.
+  - **Each scroll reveals one step.** The coin moves to its next obstacle and one piece of the home page's own copy appears beside it:
+    1. Start: the hero heading and buttons.
+    2. Spikes: "Ilkerin Consulting, Your trusted navigator…".
+    3. Pendulums: Tax and Compliance.
+    4. Blade: Technology & Data.
+    5. Orange gates: Corporate Finance Advisory.
+    6. Glass panels: People Development.
+    7. Big coin: "Get Started with a Free Consultation Today".
+  - **Layout:** the video fills the whole hero as a background, covered by an Ilkerin charcoal (#23282b) layer that is lighter on computers, with a deeper shade behind the text on the left. The text sits on top.
+  - When scrolling stops inside the hero, the page eases on to the next step in that direction. After the last step it scrolls normally, and scrolling up steps back. Dots show the current step. The header stays transparent throughout.
+  - The rest of the page follows: the industries, the scrolling client-logo strip and the testimonials.
+  - **Fallbacks:** with reduced motion or without JavaScript, one still frame shows with all seven pieces of content in order, and only 2 images load. Axe: 0 violations at desktop and phone width. The earlier handshake scene and drawn shilling story were replaced.
+- [x] **Home page hero: "One Object, Six Forms"** (the owner's video, chosen after trying both mocks; the coin mock stays at `/preview/animated-home`). One object changes form for each capability and the forms come together as the business.
+  - **Original resolution and quality:** every frame of the 16-second video at its original 1280×720 and 30 frames per second, 480 WebP frames at quality 90 (6.2 MB, `public/video/morph`). They measure as practically identical to the source video (SSIM 0.998, PSNR 47.8 dB). Every screen, phones included, gets the full-size frames. The opening (a point of light drawing the ring, 0–1.2 s) plays once when the page opens.
+  - Frames load coarse to fine, so any scroll position has a nearby frame early; with Data Saver on, only every 4th frame loads.
+  - **The seven steps:** ring (hero heading) → compass (navigator) → seal on a document (Tax and Compliance) → data dashboard (Technology & Data) → rising bars (Corporate Finance) → bars become people (People Development) → the headquarters (free consultation). Each form is complete exactly where the scroll settles.
+  - It replaces the old hero, "trusted navigator" and services sections, whose copy it shows step by step. Industries, the consultation band, clients and testimonials follow in their original order.
+  - **Text is never over the video.** On laptops and larger screens in landscape, the text has the left column and the video the right. On phones and tablets the video sits above the text. On short landscape phones the video is left out so the text keeps the screen.
+  - **Checked:** all 7 steps at 19 screen sizes (320×568 to 2560×1440), in Chrome, plus phone, landscape phone and laptop in Safari's engine (WebKit) and Firefox. Every heading, paragraph, button and link is on screen, below the header, clear of the video and clickable. The page h1 stays in place for screen readers and search engines whichever step shows.
+- [x] **Zoom in on scroll, site-wide** (`components/motion/scroll-zoom.tsx`): every content block below the fold (headings, paragraphs, cards, images, forms, buttons) grows in from 92% as it scrolls into view, one after another. Anything on the first screen is never hidden, and nothing is hidden without JavaScript. With reduced motion it only fades. Tested on 9 pages at phone and desktop size in Chrome, WebKit and Firefox: every block ends fully visible, no sideways scrolling, axe 0 violations.
+- [x] **Our Capabilities page, one capability per scroll** (`components/motion/capabilities-scene.tsx`): the page holds still and each scroll brings in the next capability, its service items zooming in one by one. Tabs at the top show which capability you're on and jump to any of them. Links such as `/our-capabilities#tax-compliance` (from the home page) land on that capability.
+  - Every word stays readable: if one capability can't fit the screen (phones held sideways), the page becomes a normal scrolling page automatically, with everything shown. Same with reduced motion or without JavaScript.
+  - Phones get a compact layout (plain rows instead of boxed items), so all portrait phones from 320×568 up get the scroll effect.
+  - Scrolling settles on each capability in Chrome, Safari's engine (WebKit) and Firefox. Safari doesn't always fire the "scroll ended" event, so settling also happens after a short still moment, never while a finger is on the screen. The home hero gets the same fix.
+  - **Checked:** 22 screen sizes in Chrome (every capability's title, text and items fully on screen at its step, or the full page where it falls back), plus phone, landscape phone and laptop in WebKit and Firefox; wheel stepping, tab clicks and `#` links in all three; axe 0 violations.
+- [x] **Contact details:** +254 722 311 578 and Laban Molonko's email removed at the owner's request. +254 181 625 428 is now the main number (footer, call band, booking page, search data). Applied to the live settings (migration `20261207000000`); the contact form's messages and the confirmation email now take the main number from the settings.
+- [ ] **Owner:** check the new home page on a phone and a computer. For a sharper hero on large screens, a 1080p or 4K export of the same video can be dropped in.
+
 ## M10: Post-launch improvements ⬜
 - [ ] Regular publishing schedule for Insights.
 - [ ] Real case studies (anonymised if needed).
@@ -410,3 +469,8 @@ Step-by-step guide: [docs/launch.md](docs/launch.md). Checks: `npm run check:lau
 | 2026-12-01 | M8 🟡 | Article facts re-checked and corrected (excise rates, DPO rule, Act names), all WordPress URLs and feeds redirected, RSS feed added, 0 broken links, tested in Chrome, Edge, Firefox and WebKit with real form submissions. Waiting on owner sign-off of the copy. In review (PR #7). |
 | 2026-12-01 | M8 merged | PR #7 merged. Copy sign-off by the owner still pending. |
 | 2026-12-01 | M9 🟡 | Launch runbook and check script. Found that email is hosted on the WordPress server, so MX, `mail` and SPF must change before cutover. HSTS limited to the main domain. In review (PR #8). |
+| 2026-12-02 | M9 merged | PR #8 merged. DNS steps are with the owner. |
+| 2026-12-02 | M9b 🟡 | Site restructured to match the original: menu Home / Our Capabilities / About Us → Our Team / Blog / Contact Us, original addresses, original copy and photos; drafted copy removed. In review (PR #9). |
+| 2026-12-02 | M9b | Second animation mock (`/preview/morph-home`) with the owner's "One Object, Six Forms" video: one object morphs through the four capabilities into the business. Text and buttons tested visible and clickable at 19 screen sizes in Chrome, plus Safari's engine (WebKit) and Firefox. |
+| 2026-12-02 | M9b | Morph hero on the real home page at the video's original resolution, frame rate and quality; zoom in on scroll across the site; +254 722 311 578 and Laban Molonko's email removed (+254 181 625 428 is now the main number). |
+| 2026-12-07 | M9b | Our Capabilities page: the four capabilities now come in one per scroll in a pinned panel, items zooming in, with tabs and working `#` links; falls back to a normal page where a capability can't fit. Scroll settling made reliable in Safari. |

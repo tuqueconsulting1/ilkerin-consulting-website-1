@@ -31,36 +31,45 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Old WordPress URLs -> new pages (permanent, so search engines move rankings over).
+  // Old URLs -> current pages (permanent, so search engines move rankings over). The main pages keep
+  // their original WordPress addresses (/our-capabilities, /about-us, /blog, /contacts); these cover
+  // the WordPress extras and the addresses used by earlier previews of this site.
   async redirects() {
     const toHome = ["/home", "/sample-page", "/corporate-3-news", "/corporate-3-landing", "/shop", "/cart", "/checkout", "/my-account"];
+    const capability = (slug: string) => `/our-capabilities#${slug}`;
     return [
-      { source: "/about-us", destination: "/about", permanent: true },
-      { source: "/our-capabilities", destination: "/services", permanent: true },
-      { source: "/contacts", destination: "/contact", permanent: true },
-      { source: "/contact-us", destination: "/contact", permanent: true },
-      { source: "/blog", destination: "/insights", permanent: true },
-      { source: "/category/:slug", destination: "/insights/category/:slug", permanent: true },
+      // WordPress
+      { source: "/contact-us", destination: "/contacts", permanent: true },
+      { source: "/category/:slug", destination: "/blog/category/:slug", permanent: true },
       // Slug typo fixed in the new site
       {
         source: "/2024/06/23/pricing-for-digital-financila-products",
-        destination: "/insights/pricing-for-digital-financial-products",
+        destination: "/blog/pricing-for-digital-financial-products",
         permanent: true,
       },
       // WordPress date-based post URLs: /2024/08/02/slug
       {
         source: "/:year(\\d{4})/:month(\\d{2})/:day(\\d{2})/:slug",
-        destination: "/insights/:slug",
+        destination: "/blog/:slug",
         permanent: true,
       },
-      { source: "/portfolio/:slug*", destination: "/services/corporate-finance", permanent: true },
-      // Remaining URLs from the WordPress sitemap and feeds
+      { source: "/portfolio/:slug*", destination: capability("corporate-finance"), permanent: true },
       { source: "/wpt-testimonial/:id*", destination: "/", permanent: true },
-      { source: "/author/:slug*", destination: "/about", permanent: true },
+      { source: "/author/:slug*", destination: "/about-us", permanent: true },
       { source: "/feed", destination: "/feed.xml", permanent: true },
       { source: "/comments/feed", destination: "/feed.xml", permanent: true },
       { source: "/category/:slug/feed", destination: "/feed.xml", permanent: true },
       ...toHome.map((source) => ({ source, destination: "/", permanent: true })),
+      // Earlier addresses of this site (previews, M3–M9)
+      { source: "/about", destination: "/about-us", permanent: true },
+      { source: "/team", destination: "/about-us/our-team", permanent: true },
+      { source: "/services", destination: "/our-capabilities", permanent: true },
+      { source: "/services/:slug", destination: capability(":slug"), permanent: true },
+      { source: "/industries", destination: "/", permanent: true },
+      { source: "/insights", destination: "/blog", permanent: true },
+      { source: "/insights/category/:slug", destination: "/blog/category/:slug", permanent: true },
+      { source: "/insights/:slug", destination: "/blog/:slug", permanent: true },
+      { source: "/contact", destination: "/contacts", permanent: true },
     ];
   },
   turbopack: {

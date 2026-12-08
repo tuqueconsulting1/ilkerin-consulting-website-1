@@ -51,7 +51,7 @@ export default async function EditPostPage({ params, searchParams }: PageProps<"
               <Eye aria-hidden className="size-4" /> Preview<span className="sr-only"> (opens in a new tab)</span>
             </a>
             {isLive && (
-              <a href={`/insights/${post.slug}`} target="_blank" rel="noopener" className={buttonClasses("outline", "sm")}>
+              <a href={`/blog/${post.slug}`} target="_blank" rel="noopener" className={buttonClasses("outline", "sm")}>
                 <ExternalLink aria-hidden className="size-4" /> View live<span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}

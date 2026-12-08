@@ -10,7 +10,7 @@ const defaultImage = {
   alt: "Ilkerin Consulting: driving excellence in the digital financial services sector",
 };
 
-export const rssFeed = { "application/rss+xml": [{ url: "/feed.xml", title: "Ilkerin Consulting Insights" }] };
+export const rssFeed = { "application/rss+xml": [{ url: "/feed.xml", title: "Ilkerin Consulting Blog" }] };
 
 /**
  * Adds Open Graph and Twitter tags that match the page's own title,

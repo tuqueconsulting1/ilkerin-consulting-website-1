@@ -37,8 +37,9 @@ export function NavBar({ pathname, phone, phoneHref }: NavBarProps) {
               <Link
                 href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
+                data-active={isActive(pathname, item.href) || undefined}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-3 py-2 text-[0.95rem] font-semibold hover:text-brand-dark motion-safe:transition-colors",
+                  "nav-link inline-flex items-center gap-1 rounded-md px-3 py-2 text-[0.95rem] font-semibold hover:text-brand-dark motion-safe:transition-colors",
                   isActive(pathname, item.href) ? "text-brand-dark" : "text-ink",
                 )}
               >
@@ -79,7 +80,7 @@ export function NavBar({ pathname, phone, phoneHref }: NavBarProps) {
         </div>
         <button
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-surface-alt lg:hidden"
+          className="menu-toggle inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-surface-alt lg:hidden"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}

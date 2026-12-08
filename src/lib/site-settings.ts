@@ -40,13 +40,12 @@ export const SITE_SETTINGS_TAG = "site-settings";
 export const defaultSiteSettings: SiteSettings = {
   companyName: "Ilkerin Consulting",
   tagline: "Driving Excellence in the Digital Financial Services sector",
-  primaryPhone: "+254 722 311 578",
-  phones: ["+254 722 311 578", "+254 181 625 428", "+254 714 172 460", "+254 752 588 674"],
+  primaryPhone: "+254 181 625 428",
+  phones: ["+254 181 625 428", "+254 714 172 460", "+254 752 588 674"],
   primaryEmail: "info@ilkerinconsulting.com",
   emails: [
     "info@ilkerinconsulting.com",
     "info@iacentre.co.ke",
-    "labanmolonko@iacentre.co.ke",
     "kamathilimukii@iacentre.co.ke",
   ],
   address:
@@ -119,5 +118,5 @@ export async function getSiteSettings(): Promise<SiteSettingsResult> {
   };
 }
 
-/** "+254 722 311 578" -> "tel:+254722311578" */
+/** "+254 181 625 428" -> "tel:+254181625428" */
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;

@@ -1,5 +1,6 @@
 import "server-only";
 import { escapeHtml, sendEmail } from "@/lib/email";
+import { getSiteSettings, telHref } from "@/lib/site-settings";
 import { meetingModes, serviceOptions, timeSlots } from "./schema";
 
 export type LeadForEmail = {
@@ -78,6 +79,7 @@ export async function sendTeamNotification(lead: LeadForEmail) {
 /** Confirmation to the person who filled in the form. */
 export async function sendVisitorConfirmation(lead: LeadForEmail) {
   const first = lead.name.split(/\s+/)[0];
+  const phone = (await getSiteSettings()).settings.primaryPhone;
   const isConsult = lead.type === "consultation";
   const intro = isConsult
     ? "Thank you for requesting a free consultation. A member of our team will contact you within one working day to confirm the date and time."
@@ -87,10 +89,10 @@ export async function sendVisitorConfirmation(lead: LeadForEmail) {
     : "";
   const html = shell(
     `<p style="font-size:16px">Dear ${escapeHtml(first)},</p><p style="font-size:16px;line-height:1.5">${intro}</p>${details}` +
-      `<p style="font-size:16px;line-height:1.5">If it's urgent, call us on <a href="tel:+254722311578" style="color:#c9431a">+254 722 311 578</a>.</p>` +
+      `<p style="font-size:16px;line-height:1.5">If it's urgent, call us on <a href="${telHref(phone)}" style="color:#c9431a">${escapeHtml(phone)}</a>.</p>` +
       `<p style="font-size:16px">Kind regards,<br>Ilkerin Consulting</p>`,
   );
-  const text = `Dear ${first},\n\n${intro}\n\nIf it's urgent, call us on +254 722 311 578.\n\nKind regards,\nIlkerin Consulting`;
+  const text = `Dear ${first},\n\n${intro}\n\nIf it's urgent, call us on ${phone}.\n\nKind regards,\nIlkerin Consulting`;
   return sendEmail({
     to: lead.email,
     subject: isConsult ? "We've received your consultation request" : "We've received your message",

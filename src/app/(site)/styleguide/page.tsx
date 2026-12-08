@@ -75,9 +75,9 @@ export default function StyleguidePage() {
       <Section tone="alt" title="Cards">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <ServiceCard
-            href={`/services/${services[0].slug}`}
+            href={`/our-capabilities#${services[0].slug}`}
             title={services[0].title}
-            summary={services[0].summary}
+            description={services[0].description}
             items={services[0].items}
             icon={serviceIcons[services[0].slug]}
           />

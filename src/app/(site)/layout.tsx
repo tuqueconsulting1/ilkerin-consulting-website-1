@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ScrollZoom } from "@/components/motion/scroll-zoom";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { OrganizationJsonLd } from "@/components/site/organization-json-ld";
@@ -21,6 +22,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       </main>
       <Footer />
       <OrganizationJsonLd />
+      {/* Content blocks zoom in as they scroll into view (every public page). */}
+      <ScrollZoom />
       {/* Cookieless page views and Core Web Vitals (public site only, not the dashboard). */}
       <Suspense>
         <Analytics />

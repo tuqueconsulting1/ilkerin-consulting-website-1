@@ -13,7 +13,7 @@ export function CategoryFilter({ categories, active }: { categories: Category[];
           return (
             <li key={c.slug ?? "all"}>
               <Link
-                href={c.slug ? `/insights/category/${c.slug}` : "/insights"}
+                href={c.slug ? `/blog/category/${c.slug}` : "/blog"}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "inline-block rounded-full border px-4 py-2 text-sm font-semibold motion-safe:transition-colors",
