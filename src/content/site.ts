@@ -82,6 +82,9 @@ export const industries: Industry[] = [
 ];
 
 
+/** Order of the four capabilities on the home page, as on the original site. */
+export const homeServiceOrder = ["corporate-finance", "technology-data", "tax-compliance", "people-development"];
+
 export const company = {
   intro:
     "We help unlock growth and ensure unwavering compliance in the digital financial services space.",
