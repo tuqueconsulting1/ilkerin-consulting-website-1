@@ -6,6 +6,8 @@
 @custom-variant cramped (@media (max-height: 32rem) and (max-width: 63.99rem));
 /* Laptop-size and landscape: the morph hero puts text and video side by side. */
 @custom-variant wide (@media (min-width: 64rem) and (orientation: landscape));
+/* Laptop-size and tall enough for a whole capability panel: the home panels stack and slide over each other. */
+@custom-variant stack (@media (min-width: 64rem) and (min-height: 50rem));
 
 /* Ilkerin Consulting brand tokens — see milestone.md "Brand guide". */
 @theme {

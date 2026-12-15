@@ -127,14 +127,14 @@ export default async function Home() {
           <article
             key={s.slug}
             id={s.slug}
-            className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink lg:sticky lg:top-[4.5rem] lg:h-[calc(100vh-4.5rem)] lg:min-h-0"
+            className="relative isolate flex min-h-[calc(100svh-4.5rem)] scroll-mt-[4.5rem] items-center overflow-hidden bg-ink stack:sticky stack:top-[4.5rem] stack:h-[calc(100vh-4.5rem)] stack:min-h-0"
           >
             {/* Own positioned layer: next/image `fill` needs a relative/absolute parent, not sticky. */}
             <div aria-hidden className="absolute inset-0 -z-10">
               <Image src={capabilityPhotos[s.slug]} alt="" fill sizes="100vw" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/85 to-ink/55" />
             </div>
-            <Container className="relative py-20 lg:py-10">
+            <Container className="relative py-20 stack:py-10">
               {/* Where you are: one dot per capability, the current one long and orange. */}
               <ol aria-hidden className="absolute left-4 top-1/2 hidden -translate-y-1/2 flex-col gap-2 sm:left-6 lg:flex xl:-left-4">
                 {homeServices.map((d, k) => (
