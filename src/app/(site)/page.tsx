@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { withSocial } from "@/lib/seo";
+import { ClientMarquee } from "@/components/motion/client-marquee";
 import { CardRow } from "@/components/site/card-row";
 import { CtaBand } from "@/components/site/cta-band";
 import { serviceIcons } from "@/components/site/service-icons";
@@ -10,7 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { company, consultationCta, homeServiceOrder, industries, services } from "@/content/site";
 import { cn } from "@/lib/cn";
-import { getClients, getTestimonials } from "@/lib/showcase";
+import { getTestimonials } from "@/lib/showcase";
 import { getSiteSettings } from "@/lib/site-settings";
 
 const homeTitle = "Ilkerin Consulting | Excellence in Digital Financial Services";
@@ -38,22 +39,22 @@ const capabilityPhotos: Record<string, string> = {
 // first: heavier type than the reference, 18px body text, and dark overlays strong enough that white
 // text stays above 7:1 on every photo.
 export default async function Home() {
-  const [{ settings }, testimonials, clients] = await Promise.all([getSiteSettings(), getTestimonials(), getClients()]);
+  const [{ settings }, testimonials] = await Promise.all([getSiteSettings(), getTestimonials()]);
   const homeServices = homeServiceOrder.map((slug) => services.find((s) => s.slug === slug)!);
 
   return (
     <>
       {/* 1. Hero: full screen, the original photo and copy. */}
       <section data-header-overlay className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink">
-        <Image src="/images/hero-home.webp" alt="" fill sizes="100vw" preload className="-z-20 object-cover" />
+        <Image src="/images/hero-home.webp" alt="" fill sizes="100vw" preload className="hero-photo -z-20 object-cover" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/45" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-ink/70 to-transparent" />
         <Container className="pb-20 pt-32">
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.15] text-white sm:text-5xl lg:text-6xl">
+          <h1 className="hero-zoom max-w-3xl text-4xl font-semibold leading-[1.15] text-white sm:text-5xl lg:text-6xl">
             {settings.heroTitle}
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{company.intro}</p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <p className="hero-zoom mt-6 max-w-2xl text-lg leading-relaxed text-white/90 [--hero-step:1] sm:text-xl">{company.intro}</p>
+          <div className="hero-zoom mt-10 flex flex-col gap-3 [--hero-step:2] sm:flex-row">
             <ButtonLink href="#capabilities" size="lg">
               Explore our Solutions
             </ButtonLink>
@@ -63,7 +64,7 @@ export default async function Home() {
           </div>
           <a
             href="#about"
-            className="mt-14 inline-flex h-14 w-9 items-start justify-center rounded-full border-2 border-white/80 pt-2.5 text-white hover:border-white"
+            className="hero-zoom mt-14 inline-flex h-14 w-9 [--hero-step:3] items-start justify-center rounded-full border-2 border-white/80 pt-2.5 text-white hover:border-white"
           >
             <span aria-hidden className="h-3 w-1 rounded-full bg-white motion-safe:animate-bounce" />
             <span className="sr-only">Scroll to about us</span>
@@ -74,7 +75,7 @@ export default async function Home() {
       {/* 2. About: cards around a tall photo. */}
       <section id="about" className="bg-surface py-16 sm:py-20 lg:py-24">
         <Container className="grid gap-5 lg:grid-cols-[1fr_1fr_0.9fr] lg:grid-rows-[auto_auto]">
-          <div className="rounded-2xl bg-surface-alt p-8 sm:p-10 lg:col-span-2">
+          <div data-zoom-block className="rounded-2xl bg-surface-alt p-8 sm:p-10 lg:col-span-2">
             <h2 className="text-3xl font-semibold leading-tight sm:text-4xl">
               {settings.companyName}, {settings.heroSubtitle}
             </h2>
@@ -83,7 +84,7 @@ export default async function Home() {
               About Us
             </ButtonLink>
           </div>
-          <div className="relative min-h-80 overflow-hidden rounded-2xl lg:row-span-2">
+          <div data-zoom-block className="relative min-h-80 overflow-hidden rounded-2xl lg:row-span-2">
             <Image
               src="/images/navigator.webp"
               alt="A hand using a calculator over a printed business summary"
@@ -92,11 +93,11 @@ export default async function Home() {
               className="object-cover"
             />
           </div>
-          <div className="rounded-2xl bg-surface-alt p-8 sm:p-10">
+          <div data-zoom-block className="rounded-2xl bg-surface-alt p-8 sm:p-10">
             <h3 className="text-2xl font-semibold sm:text-3xl">Mission</h3>
             <p className="mt-4 text-lg leading-relaxed text-text">{company.mission}.</p>
           </div>
-          <div className="rounded-2xl bg-surface-alt p-8 sm:p-10">
+          <div data-zoom-block className="rounded-2xl bg-surface-alt p-8 sm:p-10">
             <h3 className="text-2xl font-semibold sm:text-3xl">Values</h3>
             <ul className="mt-4 space-y-3 text-lg text-text">
               {company.values.map((v) => (
@@ -115,7 +116,7 @@ export default async function Home() {
       <section id="capabilities" aria-labelledby="capabilities-title">
         <div className="bg-ink py-16 sm:py-20">
           <Container>
-            <div className="flex items-center gap-6">
+            <div data-zoom-block className="flex items-center gap-6">
               <h2 id="capabilities-title" className="max-w-3xl text-3xl font-semibold leading-tight text-white sm:text-4xl">
                 Driving Excellence in the Digital Financial Services sector.
               </h2>
@@ -127,6 +128,7 @@ export default async function Home() {
           <article
             key={s.slug}
             id={s.slug}
+            data-zoom-group
             className="relative isolate flex min-h-[calc(100svh-4.5rem)] scroll-mt-[4.5rem] items-center overflow-hidden bg-ink stack:sticky stack:top-[4.5rem] stack:h-[calc(100vh-4.5rem)] stack:min-h-0"
           >
             {/* Own positioned layer: next/image `fill` needs a relative/absolute parent, not sticky. */}
@@ -193,19 +195,15 @@ export default async function Home() {
       {/* 5. Clients. */}
       <section className="bg-surface py-16 sm:py-20 lg:py-24">
         <Container>
-          <div className="flex items-center gap-6">
+          <div data-zoom-block className="flex items-center gap-6">
             <h2 className="max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl">
               Discover the clients who trust Ilkerin Consulting for their professional consulting needs.
             </h2>
             <span aria-hidden className="hidden h-px flex-1 bg-ink/25 lg:block" />
           </div>
-          <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {clients.map((c) => (
-              <li key={c.id} className="flex h-28 items-center justify-center rounded-2xl bg-white p-5 ring-1 ring-line">
-                <Image src={c.logoUrl} alt={c.name} width={240} height={120} sizes="(min-width: 1024px) 200px, 45vw" className="max-h-full w-auto object-contain" />
-              </li>
-            ))}
-          </ul>
+          <div className="mt-10">
+            <ClientMarquee />
+          </div>
         </Container>
       </section>
 

@@ -14,13 +14,13 @@ export async function ClientMarquee() {
       className="flex shrink-0 items-center gap-4 pr-4 motion-reduce:flex-wrap motion-reduce:justify-center"
     >
       {clients.map((c) => (
-        <li key={c.id} className="flex h-24 w-44 shrink-0 items-center justify-center rounded-lg border border-line bg-white p-4">
+        <li key={c.id} className="flex h-28 w-48 shrink-0 items-center justify-center rounded-2xl bg-white p-5 ring-1 ring-inset ring-line">
           <Image
             src={c.logoUrl}
             alt={hidden ? "" : c.name}
             width={240}
             height={120}
-            sizes="176px"
+            sizes="192px"
             className="max-h-full w-auto object-contain"
           />
         </li>
@@ -29,8 +29,10 @@ export async function ClientMarquee() {
   );
 
   return (
-    <div className="marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:[mask-image:none]">
-      <div className="marquee-track flex w-max motion-reduce:w-auto">
+    // One block for the scroll zoom (the strip grows in as a whole), and a steady pace however many
+    // logos there are: about 3 seconds per logo.
+    <div data-zoom-block className="marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:[mask-image:none]">
+      <div className="marquee-track flex w-max motion-reduce:w-auto" style={{ animationDuration: `${clients.length * 3}s` }}>
         {list(false)}
         {list(true)}
       </div>
