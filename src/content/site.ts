@@ -142,6 +142,15 @@ export const clients = [
   { name: "Lonza", logo: "lonza.jpg" },
   { name: "GLAD", logo: "glad.jpg" },
   { name: "MO", logo: "mo.jpg" },
+  // From the client slide of the Sun King presentation (Dec 2026).
+  { name: "Access Bank", logo: "access-bank.png" },
+  { name: "Crown Paints Kenya", logo: "crown-paints.png" },
+  { name: "Nyayo Tea Zones Development Corporation", logo: "nyayo-tea-zones.png" },
+  { name: "Taita Taveta University", logo: "taita-taveta-university.png" },
+  { name: "Apeiro", logo: "apeiro.png" },
+  { name: "Zaoshinani", logo: "zaoshinani.png" },
+  { name: "FISTR", logo: "fistr.png" },
+  { name: "Tuque Consulting", logo: "tuque-consulting.png" },
 ];
 
 export type NavItem = { href: string; label: string; children?: NavItem[] };
