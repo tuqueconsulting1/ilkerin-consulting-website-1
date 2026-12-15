@@ -245,6 +245,29 @@
   }
 }
 
+/* Home hero: on load the photo settles from a slight zoom and the copy zooms in line by line
+   (--hero-step sets each line's turn). The scroll zoom above leaves on-screen content alone. */
+@keyframes hero-zoom-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@keyframes hero-photo-settle {
+  from {
+    scale: 1.12;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-zoom {
+    animation: hero-zoom-in 800ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--hero-step, 0) * 120ms + 100ms);
+  }
+  .hero-photo {
+    animation: hero-photo-settle 2200ms var(--ease-out-strong) both;
+  }
+}
+
 /* Client logo strip: constant scroll, pauses on hover/focus. The list is rendered twice. */
 @keyframes marquee {
   to {

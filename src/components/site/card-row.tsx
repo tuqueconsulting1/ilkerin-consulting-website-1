@@ -31,7 +31,7 @@ export function CardRow({ title, intro, children, desktopCols = 4 }: CardRowProp
 
   return (
     <div>
-      <div className="flex items-center gap-6">
+      <div data-zoom-block className="flex items-center gap-6">
         <h2 className="min-w-0 text-3xl font-semibold leading-tight sm:shrink-0 sm:text-4xl">{title}</h2>
         <span aria-hidden className="hidden h-px flex-1 bg-ink/25 sm:block" />
         <div className="ml-auto flex shrink-0 gap-3 lg:hidden">

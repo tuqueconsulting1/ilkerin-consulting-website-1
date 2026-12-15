@@ -3,8 +3,17 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/** Content blocks that zoom in. A block inside another block moves with its parent. */
-const BLOCKS = "h1,h2,h3,h4,h5,h6,p,li,img,figure,blockquote,form,table,article,dl,address,iframe,a,button";
+/**
+ * Content blocks that zoom in. A block inside another block moves with its parent. Any element can
+ * opt in as one block with data-zoom-block (a card, a ruled heading row, a logo strip), or opt out
+ * of moving as a whole with data-zoom-group, so the blocks inside it zoom one by one instead (a
+ * full-screen panel that should stay put while its text grows in).
+ */
+const BLOCKS =
+  "h1,h2,h3,h4,h5,h6,p,li,img,figure,blockquote,form,table,article,dl,address,iframe,a,button"
+    .split(",")
+    .map((tag) => `${tag}:not([data-zoom-group])`)
+    .join(",") + ",[data-zoom-block]";
 /** Left alone: the scroll-driven hero (it has its own motion), opt-outs and the older fade-up. */
 const SKIP = ".scroll-scene, [data-no-zoom], .reveal";
 const ROOTS = "main, footer";
